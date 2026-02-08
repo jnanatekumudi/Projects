@@ -1,0 +1,32 @@
+# Orchestrates the security scanner (dnsx + httpx) and Streamlit dashboard.
+# Share ./data for hosts.txt input and results.json output.
+
+services:
+  scanner:
+    build: .
+    image: security-scanner:latest
+    container_name: security-scanner
+    environment:
+      - RESULTS_FILE=/data/results.json
+    volumes:
+      - ./data:/data
+    # Run once: python main.py /data/hosts.txt /data
+    command: ["python", "main.py", "/data/hosts.txt", "/data"]
+    profiles:
+      - run
+
+  dashboard:
+    build: .
+    image: security-scanner:latest
+    container_name: security-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - RESULTS_FILE=/data/results.json
+    volumes:
+      - ./data:/data
+    working_dir: /app
+    # Streamlit reads results from /data/results.json (set in dashboard.py)
+    command: ["streamlit", "run", "dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    profiles:
+      - dashboard

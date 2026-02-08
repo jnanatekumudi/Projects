@@ -1,0 +1,4 @@
+# One host per line (domain or subdomain). Example:
+# example.com
+# sub.example.com
+example.com
